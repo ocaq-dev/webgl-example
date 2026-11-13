@@ -1,0 +1,28 @@
+{
+  "name": "ocaq-webgl-cyber-flight",
+  "version": "1.0.0",
+  "description": "High-performance 3D WebGL Space Runner template for Ocaq Cloud",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "three": "^0.170.0"
+  },
+  "devDependencies": {
+    "vite": "^6.0.7"
+  },
+  "keywords": [
+    "webgl",
+    "threejs",
+    "game",
+    "ocaq",
+    "template",
+    "3d",
+    "cyberpunk"
+  ]
+}
+

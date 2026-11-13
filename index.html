@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <title>Ocaq · WebGL Cyber Flight 3D</title>
+    <link rel="icon" type="image/png" href="/logo-white.png" />
+    <link rel="stylesheet" href="/src/style.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://unpkg.com/three@0.170.0/build/three.module.js"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <!-- Three.js Canvas Container -->
+    <div id="canvas-container"></div>
+
+    <!-- Minimalist Toast Notification -->
+    <div id="banner">Hyperdrive Engaged</div>
+
+    <!-- HUD Overlay -->
+    <div id="hud">
+      <!-- Top Row -->
+      <div class="hud-top">
+        <div class="hud-brand-stats">
+          <div class="brand-section">
+            <img src="/logo-white.png" alt="Ocaq" class="brand-logo" />
+            <span class="brand-text">OCAQ</span>
+          </div>
+          <div class="hud-stats-group">
+            <div class="stat-item">
+              <span class="stat-label">Score</span>
+              <span class="stat-value" id="val-score">0</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-label">Best</span>
+              <span class="stat-value gold" id="val-high">0</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-label">Speed</span>
+              <span class="stat-value" id="val-speed">480</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-label">Combo</span>
+              <span class="stat-value" id="val-mult">x1</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hud-right">
+          <button id="mute-btn" class="hud-btn" type="button">
+            <svg id="audio-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+            </svg>
+            <span id="audio-text">Audio</span>
+          </button>
+          <div class="hud-controls-hint">
+            <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Move
+            <span style="opacity: 0.35;">|</span>
+            <kbd>Space</kbd> Boost
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Row: Gauges -->
+      <div class="hud-bottom">
+        <div class="gauge-panel">
+          <div class="gauge-header">
+            <span>Hull Integrity</span>
+          </div>
+          <div class="progress-track">
+            <div id="shield-fill" class="progress-fill" style="width: 100%;"></div>
+          </div>
+        </div>
+
+        <div class="gauge-panel">
+          <div class="gauge-header">
+            <span>Turbo Thrusters</span>
+          </div>
+          <div class="progress-track">
+            <div id="boost-fill" class="progress-fill-boost" style="width: 100%;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile Virtual Controls -->
+    <div id="mobile-controls">
+      <div class="mobile-dpad">
+        <button id="m-left" class="m-btn" type="button">←</button>
+        <button id="m-right" class="m-btn" type="button">→</button>
+        <button id="m-up" class="m-btn" type="button">↑</button>
+        <button id="m-down" class="m-btn" type="button">↓</button>
+      </div>
+      <button id="m-boost" class="m-btn boost" type="button">Boost</button>
+    </div>
+
+    <!-- Start Screen Modal -->
+    <div id="start-screen" class="modal-screen">
+      <div class="modal-card">
+        <div class="modal-brand-badge">
+          <img src="/logo-white.png" alt="Ocaq Logo" />
+          <span>Ocaq Cloud · WebGL Engine</span>
+        </div>
+
+        <h1 class="game-title">Cyber Flight</h1>
+        <p class="modal-desc">
+          Navigate your spacecraft along the infinite hyperspace grid.
+          Evade obstacle barriers, collect energy cores, and activate turbo boosters.
+        </p>
+
+        <div class="controls-grid">
+          <div class="control-pill">
+            <div class="control-key">
+              <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>
+            </div>
+            <span class="control-action">Steer Spacecraft</span>
+          </div>
+          <div class="control-pill">
+            <div class="control-key">
+              <kbd>Spacebar</kbd>
+            </div>
+            <span class="control-action">Turbo Boost</span>
+          </div>
+        </div>
+
+        <button id="start-btn" class="btn-primary" type="button">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+            <polygon points="5 3 19 12 5 21 5 3"></polygon>
+          </svg>
+          Launch Mission
+        </button>
+      </div>
+    </div>
+
+    <!-- Game Over Screen Modal -->
+    <div id="game-over-screen" class="modal-screen hidden">
+      <div class="modal-card">
+        <div class="modal-brand-badge" style="border-color: rgba(239, 68, 68, 0.3); background: rgba(239, 68, 68, 0.08); color: #f87171;">
+          <img src="/logo-white.png" alt="Ocaq Logo" />
+          <span>Mission Terminated</span>
+        </div>
+
+        <h2 class="game-title">Flight Complete</h2>
+        <p class="modal-desc">
+          Your vessel encountered structural damage in deep orbit.
+        </p>
+
+        <div class="score-summary-box">
+          <div class="summary-item">
+            <span class="summary-label">Final Distance</span>
+            <span class="summary-value" id="final-score">0</span>
+          </div>
+          <div class="summary-item">
+            <span class="summary-label">Record Best</span>
+            <span class="summary-value" id="summary-best">0</span>
+          </div>
+        </div>
+
+        <button id="restart-btn" class="btn-primary" type="button">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+            <path d="M3 3v5h5"></path>
+          </svg>
+          Deploy Again
+        </button>
+      </div>
+    </div>
+
+    <!-- Entry Script -->
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
